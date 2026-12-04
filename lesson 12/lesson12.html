@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python · Послідовності — Урок 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF9F5; --panel:#FFFFFF; --ink:#17151A; --ink-soft:#5B584F; --ink-faint:#918D82;
+    --red:#C81E1E; --red-deep:#8C1410; --red-wash:#FBEAE9; --rule:#E6E2D8; --code-bg:#F4F2EC;
+    --mono:'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    --sans:'IBM Plex Sans', -apple-system, sans-serif;
+    --display:'Manrope', var(--sans);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); line-height:1.6; font-size:16px; -webkit-font-smoothing:antialiased;}
+  ::selection{background:var(--red); color:#fff;}
+
+  header.hero{padding:56px 24px 32px; max-width:880px; margin:0 auto; border-bottom:1px solid var(--rule);}
+  .eyebrow{font-family:var(--mono); font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; color:var(--red); font-weight:700; display:flex; align-items:center; gap:8px;}
+  .eyebrow::before{content:"›_"; color:var(--red);}
+  h1.title{font-family:var(--display); font-weight:800; font-size:clamp(1.8rem,4vw,2.6rem); margin:10px 0 6px; letter-spacing:-0.01em;}
+  .subtitle{color:var(--ink-soft); font-size:1.02rem; max-width:60ch;}
+  .pyostatus{margin-top:18px; display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:.8rem; color:var(--ink-soft); border:1px solid var(--rule); background:var(--panel); padding:6px 12px; border-radius:999px;}
+  .pyostatus .dot{width:8px; height:8px; border-radius:50%; background:var(--ink-faint); transition:background .3s;}
+  .pyostatus.ready .dot{background:#2E8B57;}
+  .pyostatus.loading .dot{background:var(--red); animation:blink 1s infinite;}
+  @keyframes blink{50%{opacity:.25;}}
+
+  nav.daynav{position:sticky; top:0; z-index:20; background:rgba(250,249,245,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--rule); padding:10px 24px;}
+  nav.daynav .wrap{max-width:880px; margin:0 auto; display:flex; gap:8px; flex-wrap:wrap;}
+  nav.daynav a{font-family:var(--mono); font-size:.78rem; text-decoration:none; color:var(--ink-soft); border:1px solid var(--rule); padding:5px 12px; border-radius:999px; background:var(--panel); transition:.15s;}
+  nav.daynav a:hover{border-color:var(--red); color:var(--red-deep);}
+
+  main{max-width:880px; margin:0 auto; padding:8px 24px 100px;}
+
+  .phase{background:var(--panel); border:1px solid var(--rule); border-radius:14px; margin:18px 0; overflow:hidden;}
+  .phase-header{display:flex; align-items:center; gap:14px; padding:16px 20px; cursor:pointer; user-select:none;}
+  .phase-header .phase-num{font-family:var(--mono); color:var(--red); font-weight:700; font-size:.85rem; flex:0 0 auto;}
+  .phase-header h3{font-family:var(--display); font-weight:700; font-size:1.08rem; margin:0; flex:1;}
+  .phase-header .chev{font-family:var(--mono); color:var(--ink-faint); transition:transform .25s; font-size:.9rem;}
+  .phase.open .phase-header .chev{transform:rotate(90deg); color:var(--red);}
+  .phase-body{max-height:0; overflow:hidden; transition:max-height .35s ease; padding:0 22px;}
+  .phase.open .phase-body{padding:0 22px 22px;}
+  .phase-body > *:first-child{margin-top:0;}
+
+  h4.sub{font-family:var(--display); font-weight:700; font-size:1rem; margin:22px 0 8px; color:var(--ink);}
+  p{margin:10px 0;}
+  ul, ol{padding-left:1.3em;}
+  li{margin:5px 0;}
+  code.inline, .inline-code{font-family:var(--mono); background:var(--code-bg); padding:1px 6px; border-radius:5px; font-size:.9em;}
+  strong{color:var(--ink);}
+  pre.static{margin:10px 0; padding:14px 18px; background:var(--code-bg); border:1px solid var(--rule); border-radius:10px; font-family:var(--mono); font-size:.85rem; white-space:pre; overflow-x:auto;}
+
+  blockquote.callout{border-left:3px solid var(--red); background:var(--red-wash); margin:14px 0; padding:12px 16px; border-radius:0 10px 10px 0; font-size:.95rem;}
+  blockquote.callout.warn{border-left-color:var(--ink-faint); background:var(--code-bg);}
+  .callout ul{margin:6px 0 0;}
+
+  table.reftable{width:100%; border-collapse:collapse; margin:16px 0; font-size:.92rem;}
+  table.reftable th{background:var(--red); color:#fff; text-align:left; padding:9px 12px; font-family:var(--display); font-weight:700; font-size:.85rem;}
+  table.reftable td{padding:8px 12px; border-bottom:1px solid var(--rule);}
+  table.reftable td:first-child{font-family:var(--mono); white-space:nowrap; color:var(--red-deep);}
+  table.reftable tr:nth-child(even){background:var(--code-bg);}
+
+  .code-block{margin:16px 0; border:1px solid var(--rule); border-radius:12px; overflow:hidden; background:var(--panel);}
+  .cb-tabs{display:flex; background:var(--code-bg); border-bottom:1px solid var(--rule); overflow-x:auto;}
+  .cb-tab{font-family:var(--mono); font-size:.8rem; padding:9px 16px; cursor:pointer; white-space:nowrap; color:var(--ink-soft); border-right:1px solid var(--rule); background:transparent; border-top:2px solid transparent;}
+  .cb-tab.active{background:var(--panel); color:var(--ink); border-top:2px solid var(--red); font-weight:600;}
+  .cb-label{font-family:var(--mono); font-size:.75rem; color:var(--ink-faint); padding:9px 14px; border-right:1px solid var(--rule);}
+  .cb-editor{width:100%; border:none; resize:vertical; background:var(--code-bg); color:var(--ink); font-family:var(--mono); font-size:.87rem; line-height:1.55; padding:16px 18px; min-height:60px; display:block; tab-size:4;}
+  .cb-editor:focus{outline:none; background:#F8F6F0;}
+  .cb-toolbar{display:flex; align-items:center; gap:12px; padding:10px 16px; border-top:1px solid var(--rule);}
+  .cb-run{font-family:var(--mono); font-size:.82rem; font-weight:700; color:#fff; background:var(--red); border:none; border-radius:8px; padding:8px 18px; cursor:pointer; display:flex; align-items:center; gap:7px; transition:.15s;}
+  .cb-run:hover{background:var(--red-deep);}
+  .cb-run:disabled{background:var(--ink-faint); cursor:wait;}
+  .cb-hint{font-family:var(--mono); font-size:.74rem; color:var(--ink-faint);}
+  .cb-output{display:none; border-top:1px dashed var(--rule); padding:14px 18px; background:#FFFFFF; font-family:var(--mono); font-size:.85rem; white-space:pre-wrap; word-break:break-word;}
+  .cb-output.visible{display:block;}
+  .cb-output .tag{color:var(--red); font-weight:700; margin-right:4px;}
+
+  .task-card{border-left:4px solid var(--red); background:var(--panel); border-radius:0 12px 12px 0; padding:16px 20px; margin:16px 0; border-top:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule);}
+  .task-card .task-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+  .task-badge{font-family:var(--mono); font-weight:700; font-size:.78rem; color:#fff; background:var(--red); width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
+  .task-title{font-family:var(--display); font-weight:700; font-size:1rem;}
+  .task-stars{font-size:.78rem; color:var(--red); margin-left:auto; font-family:var(--mono);}
+  .task-body{color:var(--ink); font-size:.96rem;}
+
+  .reveal-btn{margin-top:12px; font-family:var(--mono); font-size:.8rem; color:var(--red-deep); background:var(--red-wash); border:1px solid #EFC9C7; border-radius:8px; padding:7px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;}
+  .reveal-btn:hover{background:#F6DAD8;}
+  .reveal-btn.open .chev{transform:rotate(90deg);}
+  .reveal-btn .chev{transition:transform .2s; display:inline-block;}
+  .reveal-content{display:none; margin-top:10px;}
+  .reveal-content.open{display:block;}
+  .reveal-tip{font-size:.85rem; color:var(--ink-soft); font-style:italic; margin:8px 0 0;}
+
+  footer{max-width:880px; margin:60px auto 40px; padding:0 24px; color:var(--ink-faint); font-size:.85rem; font-family:var(--mono); border-top:1px solid var(--rule); padding-top:20px;}
+
+  @media (max-width:600px){ header.hero{padding:40px 16px 24px;} main{padding:8px 16px 80px;} .cb-editor{font-size:.8rem;} }
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+  .btn-row .reveal-btn{margin-top:0;}
+  .task-body ul,.task-body ol{margin:6px 0;}
+  .phase{scroll-margin-top:64px;}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="eyebrow">python · послідовності · урок 2</div>
+  <h1 class="title">Кортежі: індексація, цикли, розпакування, порівняння</h1>
+  <p class="subtitle">Додатні й від'ємні індекси, перебір у for, розпакування, swap та лексикографічне порівняння</p>
+  <div class="pyostatus" id="pyoStatus"><span class="dot"></span><span id="pyoStatusText">Python-середовище: очікує запуску</span></div>
+</header>
+<nav class="daynav"><div class="wrap"><a href="#theory">Теорія</a><a href="#practice">Практика</a></div></nav>
+<main>
+<div id="theory"></div>
+<section class="phase" data-phase>
+ <div class="phase-header" data-toggle><span class="phase-num">01</span><h3>Індексація — доступ до елементів</h3><span class="chev">▸</span></div>
+ <div class="phase-body">
+<p>Кожен елемент кортежу має два індекси: <strong>позитивний</strong> (зліва) і <strong>від'ємний</strong> (справа).</p>
+<table class="reftable" style="text-align:center"><tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><td style="font-weight:700">'P'</td><td style="font-weight:700">'y'</td><td style="font-weight:700">'t'</td><td style="font-weight:700">'h'</td><td style="font-weight:700">'o'</td><td style="font-weight:700">'n'</td><td style="font-weight:700">'!'</td></tr><tr><td>-7</td><td>-6</td><td>-5</td><td>-4</td><td>-3</td><td>-2</td><td>-1</td></tr></table>
+<div class="code-block" id="cb-idx"></div>
+<blockquote class="callout">💡 від'ємні індекси дуже зручні: <code class="inline">t[-1]</code> завжди дає останній елемент, незалежно від довжини</blockquote>
+<h4 class="sub">Файли 1_create.py і 4_index_slicing.py — індекси й зрізи</h4>
+<div class="code-block" id="cb-f14"></div>
+<h4 class="sub">Файл 3_count_index.py — створення кортежів, count та index</h4>
+<div class="code-block" id="cb-f3"></div>
+<h4 class="sub">Файл 5_string_tuple_slicing.py — зрізи рядка й кортежу</h4>
+<div class="code-block" id="cb-f5"></div>
+ </div>
+</section>
+<section class="phase" data-phase>
+ <div class="phase-header" data-toggle><span class="phase-num">02</span><h3>Перебір кортежу у циклі for</h3><span class="chev">▸</span></div>
+ <div class="phase-body">
+<p>Кортеж, як і рядок та range, можна перебирати у циклі <code class="inline">for</code>:</p>
+<div class="code-block" id="cb-days"></div>
+<blockquote class="callout">💡 <code class="inline">for day in days:</code> — кожна ітерація дає наступний елемент. Так само як <code class="inline">for ch in 'рядок'</code></blockquote>
+<p>Корисний приклад — знайти суму або максимум вручну (без <code class="inline">min</code>/<code class="inline">sum</code>):</p>
+<div class="code-block" id="cb-sum"></div>
+ </div>
+</section>
+<section class="phase" data-phase>
+ <div class="phase-header" data-toggle><span class="phase-num">03</span><h3>Розпакування (unpacking)</h3><span class="chev">▸</span></div>
+ <div class="phase-body">
+<p><strong>Розпакування</strong> — це присвоєння елементів кортежу відразу кільком змінним за один рядок. Порівняй довгий і короткий запис:</p>
+<div class="code-block" id="cb-unp"></div>
+<p>Більше прикладів розпакування:</p>
+<div class="code-block" id="cb-unpmore"></div>
+<blockquote class="callout">💡 <code class="inline">for x, y in coordinates:</code> — Python автоматично розпаковує кожен вкладений кортеж</blockquote>
+<h4 class="sub">Файл 8_unpacking.py — розпакування, swap і зірочка</h4>
+<div class="code-block" id="cb-f8"></div>
+ </div>
+</section>
+<section class="phase" data-phase>
+ <div class="phase-header" data-toggle><span class="phase-num">04</span><h3>Swap — обмін значень двох змінних</h3><span class="chev">▸</span></div>
+ <div class="phase-body">
+<p>Одне з найелегантніших використань розпакування — обмін значень двох змінних:</p>
+<div class="code-block" id="cb-swap"></div>
+<div class="code-block" id="cb-swapmore"></div>
+<blockquote class="callout">💡 <code class="inline">a, b = b, a</code> — Python спочатку рахує праву частину <code class="inline">(b, a)</code>, а потім присвоює.</blockquote>
+
+ </div>
+</section>
+<section class="phase" data-phase>
+ <div class="phase-header" data-toggle><span class="phase-num">05</span><h3>Порівняння кортежів</h3><span class="chev">▸</span></div>
+ <div class="phase-body">
+<p>Кортежі порівнюються <strong>лексикографічно</strong> — елемент за елементом, зліва направо:</p>
+<blockquote class="callout"><strong>Алгоритм порівняння:</strong><ol><li>Порівнюємо перші елементи. Якщо вони різні — результат визначено.</li><li>Якщо перші рівні — порівнюємо другі. І так далі.</li><li>Якщо всі елементи рівні, але один кортеж довший — він більший.</li></ol></blockquote>
+<div class="code-block" id="cb-cmp"></div>
+<blockquote class="callout">💡 Лексикографічне порівняння — те саме що порівняння слів у словнику: спочатку перша літера, потім друга…</blockquote>
+<h4 class="sub">Файл 7_sequence_comparison.py — порівняння послідовностей</h4>
+<div class="code-block" id="cb-f7"></div>
+ </div>
+</section>
+<section class="phase" data-phase>
+ <div class="phase-header" data-toggle><span class="phase-num">06</span><h3>Практика</h3><span class="chev">▸</span></div>
+ <div class="phase-body">
+<div id="practice"></div>
+<h4 class="sub">⭐ Рівень 1 — Розминка</h4>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">1</span><span class="task-title">Розпакування координат</span><span class="task-stars">⭐</span></div>
+ <div class="task-body">Дано кортеж: <code class="inline">point = (15, 30, 45)</code><br>Розпакуй у змінні x, y, z.<br>Виведи кожну координату окремо і суму всіх координат.</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="rv-1" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="rv-1"><div class="code-block" id="cb-1"></div><p class="reveal-tip">💡 <code class="inline">x, y, z = point</code> — Python автоматично присвоює: x=point[0], y=point[1], z=point[2]</p></div>
+</div>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">2</span><span class="task-title">Перебір кортежу</span><span class="task-stars">⭐</span></div>
+ <div class="task-body">Дано кортеж місяців: <code class="inline">months = ('Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень')</code><br>Виведи кожен місяць з його номером (1. Січень, 2. Лютий, …).<br>Використай <code class="inline">for</code> з <code class="inline">range(len(…))</code>.</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="rv-2" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="rv-2"><div class="code-block" id="cb-2"></div><p class="reveal-tip">💡 <code class="inline">range(len(months))</code> дає індекси 0..5. <code class="inline">i+1</code> щоб нумерація починалась з 1</p></div>
+</div>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">3</span><span class="task-title">Swap трьох змінних</span><span class="task-stars">⭐</span></div>
+ <div class="task-body">Задай три змінні: a = 1, b = 2, c = 3<br>Поміняй їх місцями: a отримує значення b, b отримує c, c отримує a.<br>Все в один рядок через розпакування.<br>Виведи до і після.</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="rv-3" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="rv-3"><div class="code-block" id="cb-3"></div><p class="reveal-tip">💡 Права частина обчислюється повністю ДО присвоєння — тому swap і 3-way swap працюють без temp</p></div>
+</div>
+<h4 class="sub">⭐⭐ Рівень 2 — Основний</h4>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">4</span><span class="task-title">Аналіз температур</span><span class="task-stars">⭐⭐</span></div>
+ <div class="task-body">Дано кортеж температур за тиждень:<br><code class="inline">temps = (18, 22, 19, 25, 28, 24, 21)</code><br>Через <code class="inline">for</code> знайди вручну: мінімальну, максимальну, середню температуру.<br>Виведи, скільки днів було тепліше за середню.</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="rv-4" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="rv-4"><div class="code-block" id="cb-4"></div><p class="reveal-tip">💡 Два окремих цикли — перший для статистики, другий для підрахунку (avg вже відома)</p></div>
+</div>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">5</span><span class="task-title">Порівняння результатів</span><span class="task-stars">⭐⭐</span></div>
+ <div class="task-body">Дано результати двох гравців у вигляді кортежів:<br><code class="inline">player1 = ('Олег', 1500, 3)</code> # ім'я, очки, рівень<br><code class="inline">player2 = ('Марія', 1500, 5)</code><br>Порівняй гравців: виведи, хто попереду, або «нічия».</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="hn-5" data-label-open="Сховати підказку" data-label-closed="💡 Підказка"><span class="chev">▸</span> 💡 Підказка</button> <button class="reveal-btn" data-reveal="rv-5" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="hn-5"><blockquote class="callout">Кортежі порівнюються лексикографічно.</blockquote></div>
+ <div class="reveal-content" id="rv-5"><div class="code-block" id="cb-5"></div><p class="reveal-tip">💡 Кортежі порівнюються елемент за елементом: спочатку ім'я (рядки за алфавітом), потім очки, потім рівень</p></div>
+</div>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">6</span><span class="task-title">Розпакування у циклі</span><span class="task-stars">⭐⭐</span></div>
+ <div class="task-body">Дано кортеж студентів з оцінками:<br><code class="inline">students = (('Аліса', 95), ('Боб', 87), ('Каролін', 92), ('Денис', 78))</code><br>Виведи кожного студента: «Аліса: 95 балів».</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="rv-6" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="rv-6"><div class="code-block" id="cb-6"></div><p class="reveal-tip">💡 <code class="inline">for name, score in students</code> — Python бачить, що students містить пари, і розпаковує кожну</p></div>
+</div>
+<h4 class="sub">⭐⭐⭐ Рівень 3 — Складні</h4>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">7</span><span class="task-title">Бульбашкове сортування кортежу</span><span class="task-stars">⭐⭐⭐</span></div>
+ <div class="task-body">Дано кортеж чисел: <code class="inline">t = (5, 3, 8, 1, 9, 2, 7)</code><br>Перетвори в рядок змінних: a, b, c, d, e, f, g<br>Відсортуй вручну через порівняння і swap (<code class="inline">a, b = b, a</code>).<br>Або: виведи кортеж відсортованим через вкладені цикли і порівняння.</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="hn-7" data-label-open="Сховати підказку" data-label-closed="💡 Підказка"><span class="chev">▸</span> 💡 Підказка</button> <button class="reveal-btn" data-reveal="rv-7" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="hn-7"><blockquote class="callout">Порівнюй сусідні елементи і міняй місцями, якщо треба.</blockquote></div>
+ <div class="reveal-content" id="rv-7"><div class="code-block" id="cb-7"></div><p class="reveal-tip">💡 <code class="inline">nums[j], nums[j+1] = nums[j+1], nums[j]</code> — swap через розпакування прямо у списку</p></div>
+</div>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">8</span><span class="task-title">RGB колір</span><span class="task-stars">⭐⭐⭐</span></div>
+ <div class="task-body">Запитай три числа R, G, B (від 0 до 255).<br>Збережи у кортеж <code class="inline">rgb = (r, g, b)</code>.<br>Перевір, що кожне значення в діапазоні 0–255 (через <code class="inline">for</code> і розпакування).<br>Виведи: HEX код кольору у форматі <code class="inline">#RRGGBB</code></div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="hn-8" data-label-open="Сховати підказку" data-label-closed="💡 Підказка"><span class="chev">▸</span> 💡 Підказка</button> <button class="reveal-btn" data-reveal="rv-8" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="hn-8"><blockquote class="callout"><code class="inline">f'{r:02X}'</code> — число у шістнадцятковому форматі з 2 символами.</blockquote></div>
+ <div class="reveal-content" id="rv-8"><div class="code-block" id="cb-8"></div><p class="reveal-tip">💡 <code class="inline">f'{r:02X}'</code> — форматування: 02 означає мінімум 2 символи, X — шістнадцяткові великі літери. 255 → FF, 10 → 0A</p></div>
+</div>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">9</span><span class="task-title">Топ студентів</span><span class="task-stars">⭐⭐⭐</span></div>
+ <div class="task-body"><code class="inline">students = (('Аліса', 95), ('Боб', 87), ('Каролін', 92), ('Денис', 78), ('Єва', 98))</code><br>Знайди студента з найвищим балом (через <code class="inline">for</code> + розпакування).<br>Знайди середній бал групи.<br>Виведи, скільки студентів вище за середній бал.</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="rv-9" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="rv-9"><div class="code-block" id="cb-9"></div><p class="reveal-tip">💡 Два цикли: перший знаходить найкращого і рахує суму, другий підраховує тих, хто вище avg</p></div>
+</div>
+
+ </div>
+</section>
+<section class="phase" data-phase>
+ <div class="phase-header" data-toggle><span class="phase-num">07</span><h3>📋 Що вивчили</h3><span class="chev">▸</span></div>
+ <div class="phase-body">
+<ul><li>Позитивні індекси: 0, 1, 2… зліва направо</li><li>Від'ємні індекси: −1, −2… справа наліво (−1 = останній)</li><li><code class="inline">for x in tuple:</code> — перебір кортежу в циклі</li><li>Розпакування: <code class="inline">x, y, z = (1, 2, 3)</code> — присвоєння одразу кільком змінним</li><li>Swap: <code class="inline">a, b = b, a</code> — обмін значень без temp</li><li>Порівняння кортежів — лексикографічне (елемент за елементом)</li></ul>
+ </div>
+</section>
+</main>
+<footer>Python · Послідовності — Урок 2 · сендбокси виконуються через Pyodide прямо в браузері</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.2/full/pyodide.js"></script>
+<script>
+const CODE_BLOCKS = {
+ "cb-idx": [
+  {
+   "name": "індексація.py",
+   "code": "t = ('P', 'y', 't', 'h', 'o', 'n', '!')\n\n# Позитивні індекси (зліва):\nprint(t[0])    # P — перший\nprint(t[3])    # h — четвертий\nprint(t[6])    # ! — сьомий\n\n# Від'ємні індекси (справа):\nprint(t[-1])   # ! — останній\nprint(t[-2])   # n — передостанній\nprint(t[-7])   # P — те саме що t[0]\n\n# IndexError — виходимо за межі:\n# print(t[7])   ← помилка! (є тільки 0..6)\n# print(t[-8])  ← помилка! (є тільки -7..-1)",
+   "input": false
+  }
+ ],
+ "cb-f14": [
+  {
+   "name": "1_create.py",
+   "code": "my_tuple = (1, 2, 3)\n\nprint(type(my_tuple))\n\nprint(my_tuple[0])\nprint(my_tuple[2])\nprint(my_tuple[-1])\nprint(my_tuple.__getitem__(-1))",
+   "input": false
+  },
+  {
+   "name": "4_index_slicing.py",
+   "code": "# Створення кортежу\nmy_tuple = (1, 2, 3)\n\nprint(my_tuple)\n# Адресація елементів\n# 1\nprint(my_tuple[0])\n# 3\nprint(my_tuple[2])\n# 3\nprint(my_tuple[-1])\n# (2, 3)\nprint(my_tuple[1:3])\n# IndexError\n# print(my_tuple[10])\nprint('Length:', len(my_tuple))",
+   "input": false
+  }
+ ],
+ "cb-f3": [
+  {
+   "name": "3_count_index.py",
+   "code": "# Створення кортежів\nmy_tuple = ()\nprint(my_tuple)\n\nmy_tuple1 = (1,)\nprint(my_tuple1)\n\nmy_tuple2 = 1,\nprint(my_tuple2)\n\nmy_tuple3 = (1, 2, 'a string')\nprint(my_tuple3)\n\nmy_tuple4 = 1, 2, 'a string'\nprint(my_tuple4)\n\nmy_tuple5 = tuple(range(8))\nprint(my_tuple5)\n# Кількість двійок у кортежі my_tuple5\nprint(my_tuple5.count(2))\nmy_tuple6 = (1, 2, 2, 3, 1, 2, 4, 3, 2, 2.0, '2')\nprint(my_tuple6)\n# Кількість двійок у кортежі my_tuple6\nprint(my_tuple6.count(2))\n# отримання індексу (позиції) елемента у кортежі\nprint('Індекс =', my_tuple6.index(2))\n# отримання індексу (позиції) неіснуючого елемента у кортежі - ValueError\n# print('Індекс =', my_tuple6.index(5))\nprint(my_tuple6.index(2, 2))\nprint(my_tuple6.index(2, 4, 6))",
+   "input": false
+  }
+ ],
+ "cb-f5": [
+  {
+   "name": "5_string_tuple_slicing.py",
+   "code": "# Створення рядка\nstring = \"a string\"\n\n# Виведення зрізів рядка\nprint(string[2:5])  # str\nprint(string[:5])  # a str\nprint(string[2:])  # string\nprint(string[::2])  # asrn\n\n# Отримання окремих елементів рядка та їх конкатенація\nprint(string[2] + string[-3:])  # sing\n\nmy_tuple = 1, 0, 31\nprint(my_tuple[:1] + my_tuple[1:])",
+   "input": false
+  }
+ ],
+ "cb-days": [
+  {
+   "name": "перебір.py",
+   "code": "days = ('Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд')\n\n# Перебір елементів:\nfor day in days:\n    print(day)\n\n# Перебір з індексом (через range + len):\nfor i in range(len(days)):\n    print(i, days[i])\n\n# Виведе:\n# 0 Пн\n# 1 Вт\n# ... і так далі",
+   "input": false
+  }
+ ],
+ "cb-sum": [
+  {
+   "name": "сума_і_максимум.py",
+   "code": "scores = (85, 92, 78, 95, 88)\ntotal = 0\nmaxm = scores[0]   # починаємо з першого\n\nfor score in scores:\n    total += score\n    if score > maxm:\n        maxm = score\n\nprint('Сума:', total)\nprint('Найкраща:', maxm)",
+   "input": false
+  }
+ ],
+ "cb-unp": [
+  {
+   "name": "без_розпакування.py",
+   "code": "point = (10, 20, 30)\nx = point[0]\ny = point[1]\nz = point[2]\nprint(x, y, z)  # 10 20 30",
+   "input": false
+  },
+  {
+   "name": "з_розпакуванням.py",
+   "code": "point = (10, 20, 30)\nx, y, z = point\nprint(x, y, z)  # 10 20 30\n# або відразу:\nx, y, z = 10, 20, 30",
+   "input": false
+  }
+ ],
+ "cb-unpmore": [
+  {
+   "name": "розпакування.py",
+   "code": "# Розпакування при присвоєнні:\nname, age, city = ('Аліса', 14, 'Київ')\nprint(name)   # Аліса\nprint(age)    # 14\nprint(city)   # Київ\n\n# Кількість змінних має збігатись з кількістю елементів!\n# a, b = (1, 2, 3)  ← ValueError: too many values to unpack\n\n# Розпакування при створенні кортежу:\na, b, c = 1, 2, 3   # права частина — теж кортеж!\nprint(a, b, c)       # 1 2 3\n\n# Розпакування у циклі for:\ncoordinates = ((1, 2), (3, 4), (5, 6))\nfor x, y in coordinates:\n    print(f'x={x}, y={y}')",
+   "input": false
+  }
+ ],
+ "cb-f8": [
+  {
+   "name": "8_unpacking.py",
+   "code": "a, b, c = 1, 2, 3\nprint(a, b, c)\n# міняємо місцями значення двох змінних:\na, b = b, a\nprint(a, b)\nmy_tuple = 10, 50, 90\na, b, c = my_tuple\nprint(a, b, c)\n\nhead, *tail = my_tuple\nprint(head)\n\nprint(tail)\nprint(*tail)\n\nfor index, value in enumerate(my_tuple):\n    print(index + 1, value)",
+   "input": false
+  }
+ ],
+ "cb-swap": [
+  {
+   "name": "через_temp.py",
+   "code": "a = 10\nb = 20\ntemp = a\na = b\nb = temp\nprint(a, b)  # 20 10",
+   "input": false
+  },
+  {
+   "name": "через_розпакування.py",
+   "code": "a = 10\nb = 20\na, b = b, a   # ← магія Python\nprint(a, b)  # 20 10\n# Один рядок замість трьох",
+   "input": false
+  }
+ ],
+ "cb-swapmore": [
+  {
+   "name": "swap_ще.py",
+   "code": "# Можна міняти місцями навіть кілька змінних:\nx, y, z = 1, 2, 3\nx, y, z = z, y, x   # реверс\nprint(x, y, z)       # 3 2 1\n\n# Практичний приклад — сортування двох чисел:\na = int(input('a = '))\nb = int(input('b = '))\n\nif a > b:\n    a, b = b, a   # swap якщо a більше\n\nprint(f'Менше: {a}, Більше: {b}')",
+   "input": true
+  }
+ ],
+ "cb-cmp": [
+  {
+   "name": "порівняння.py",
+   "code": "# Перший відмінний елемент визначає результат:\nprint((1, 2, 3) < (1, 2, 4))   # True  — бо 3 < 4\nprint((1, 5, 3) < (1, 2, 4))   # False — бо 5 > 2\n\n# Якщо початок рівний — коротший менший:\nprint((1, 2) < (1, 2, 3))      # True  — (1,2) коротший\nprint((1, 2, 3) == (1, 2, 3))  # True  — повна рівність\n\n# Числа та рядки не можна порівнювати між собою:\n# (1, 'two') < (2, 'one')  ← TypeError в Python 3\n\n# Практичний приклад — сортування студентів:\nstudent1 = ('Іванов', 95)   # (прізвище, бал)\nstudent2 = ('Петров', 87)\nstudent3 = ('Іванов', 92)\n\nprint(student1 > student2)   # True — Іванов > Петров? Ні! і за ім'ям і перевіряємо\nprint(student1 > student3)   # True — прізвища рівні, 95 > 92",
+   "input": false
+  }
+ ],
+ "cb-f7": [
+  {
+   "name": "7_sequence_comparison.py",
+   "code": "# Порівняння послідовностей\nprint((1, 2, 3) < (1, 2, 4))\nprint([1, 2, 3] < [1, 2, 4])\n\nprint('ABC' < 'C' < 'Pascal' < 'Python')\n\nprint((1, 2, 3, 4) < (1, 2, 4))\nprint((1, 2) < (1, 2, -1))\nprint((1, 2, 3) == (1.0, 2.0, 3.0))\nprint((1, 2, ('aa', 'ab')) < (1, 2, ('abc', 'a'), 4))\n\n# Python 2\n# [1, 'two'] < ['two', 1]  # True\n# Python 3\n# [1, 'two'] < ['two', 1]  # TypeError: '<' not supported between instances of 'int' and 'str'\n\n'''\nКортежі та списки порівнюються лексикографічно з використанням порівняння відповідних елементів. Це означає, що\nдля порівняння рівних, кожен елемент повинен порівнювати рівні, і дві послідовності повинні бути одного типу і мати\nоднакову довжину.\n\nЯкщо не рівні, послідовності розташовуються так само, як їх перші елементи, що відрізняються. Наприклад,\ncmp ([1, 2, x], [1, 2, y]) повертає те саме, що й cmp (x, y). Якщо відповідного елемента немає,\nспочатку упорядковується більш коротка послідовність (наприклад, [1,2] < [1,2,3]).\n\nЗ цього випливає:\n'''\na = (100, 0)\nb = (50, 50)\na > b\n# True\n# Порівняння всіх елементів двох кортежів по порядку, тому функціональне (використовуючи значення зверху):\na > b\n# (True, False) #returned tuple containing each comparison\n# all(a > b)\n# False",
+   "input": false
+  }
+ ],
+ "cb-1": [
+  {
+   "name": "task1.py",
+   "code": "point = (15, 30, 45)\nx, y, z = point        # розпаковуємо кортеж у три змінні\n\nprint(f'x = {x}')\nprint(f'y = {y}')\nprint(f'z = {z}')\nprint(f'Сума: {x + y + z}')",
+   "input": false
+  }
+ ],
+ "cb-2": [
+  {
+   "name": "task2.py",
+   "code": "months = ('Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень')\n\nfor i in range(len(months)):\n    print(f'{i + 1}. {months[i]}')\n\n# Або коротше — просто for:\nfor i, month in enumerate(months, 1):  # enumerate дає індекс+значення\n    print(f'{i}. {month}')",
+   "input": false
+  }
+ ],
+ "cb-3": [
+  {
+   "name": "task3.py",
+   "code": "a, b, c = 1, 2, 3\nprint(f'До: a={a}, b={b}, c={c}')\n\na, b, c = b, c, a    # одночасне присвоєння!\nprint(f'Після: a={a}, b={b}, c={c}')\n\n# Python спочатку рахує (b, c, a) = (2, 3, 1)\n# Потім присвоює: a=2, b=3, c=1",
+   "input": false
+  }
+ ],
+ "cb-4": [
+  {
+   "name": "task4.py",
+   "code": "temps = (18, 22, 19, 25, 28, 24, 21)\n\n# Знаходимо вручну через for:\nmin_temp = temps[0]\nmax_temp = temps[0]\ntotal = 0\n\nfor t in temps:\n    if t < min_temp:\n        min_temp = t\n    if t > max_temp:\n        max_temp = t\n    total += t\n\navg = total / len(temps)\n\nprint(f'Мінімальна: {min_temp}°C')\nprint(f'Максимальна: {max_temp}°C')\nprint(f'Середня: {avg:.1f}°C')\n\n# Рахуємо дні вище середньої:\nwarm_days = 0\nfor t in temps:\n    if t > avg:\n        warm_days += 1\nprint(f'Днів тепліше середньої: {warm_days}')",
+   "input": false
+  }
+ ],
+ "cb-5": [
+  {
+   "name": "task5.py",
+   "code": "player1 = ('Олег', 1500, 3)\nplayer2 = ('Марія', 1500, 5)\n\n# Розпакуємо для зрозумілості:\nname1, score1, level1 = player1\nname2, score2, level2 = player2\n\nif player1 > player2:\n    print(f'{name1} попереду!')\nelif player2 > player1:\n    print(f'{name2} попереду!')\nelse:\n    print('Нічия!')\n\n# Покроково: (Олег,1500,3) vs (Марія,1500,5)\n# 'Олег' < 'Марія' (О < М за алфавітом) → Марія попереду!\n# Примітка: рядки порівнюються за Unicode-кодами символів",
+   "input": false
+  }
+ ],
+ "cb-6": [
+  {
+   "name": "task6.py",
+   "code": "students = (('Аліса', 95), ('Боб', 87), ('Каролін', 92), ('Денис', 78))\n\nfor name, score in students:   # розпаковуємо кожен вкладений кортеж\n    print(f'{name}: {score} балів')\n\n# Виведе:\n# Аліса: 95 балів\n# Боб: 87 балів\n# Каролін: 92 балів\n# Денис: 78 балів",
+   "input": false
+  }
+ ],
+ "cb-7": [
+  {
+   "name": "task7.py",
+   "code": "# Бульбашкове сортування через вкладені цикли і swap:\n# Зберігаємо у змінні (кортеж незмінний!):\na, b, c, d, e, f, g = (5, 3, 8, 1, 9, 2, 7)\nnums = [a, b, c, d, e, f, g]  # використаємо список для сортування\n\n# Бульбашкове сортування:\nn = len(nums)\nfor i in range(n):\n    for j in range(n - i - 1):\n        if nums[j] > nums[j + 1]:\n            nums[j], nums[j + 1] = nums[j + 1], nums[j]  # swap!\n\nprint('Відсортовано:', tuple(nums))\n\n# Альтернатива — через sorted() (вбудована функція):\nt = (5, 3, 8, 1, 9, 2, 7)\nprint('sorted():', tuple(sorted(t)))",
+   "input": false
+  }
+ ],
+ "cb-8": [
+  {
+   "name": "task8.py",
+   "code": "r = int(input('R (0-255): '))\ng = int(input('G (0-255): '))\nb = int(input('B (0-255): '))\n\nrgb = (r, g, b)\n\n# Перевірка діапазону через for і розпакування:\nvalid = True\nfor value in rgb:\n    if value < 0 or value > 255:\n        valid = False\n        break\n\nif valid:\n    print(f'Кортеж: {rgb}')\n    hex_color = f'#{r:02X}{g:02X}{b:02X}'\n    print(f'HEX код: {hex_color}')\nelse:\n    print('Помилка: значення мають бути від 0 до 255')",
+   "input": true
+  }
+ ],
+ "cb-9": [
+  {
+   "name": "task9.py",
+   "code": "students = (('Аліса', 95), ('Боб', 87), ('Каролін', 92), ('Денис', 78), ('Єва', 98))\n\n# Знаходимо найкращого і загальну суму:\nbest_name = ''\nbest_score = 0\ntotal = 0\n\nfor name, score in students:\n    total += score\n    if score > best_score:\n        best_score = score\n        best_name = name\n\navg = total / len(students)\n\n# Рахуємо вище середнього:\nabove_avg = 0\nfor name, score in students:\n    if score > avg:\n        above_avg += 1\n\nprint(f'Найкращий студент: {best_name} ({best_score} балів)')\nprint(f'Середній бал: {avg:.1f}')\nprint(f'Вище середнього: {above_avg} студентів')",
+   "input": false
+  }
+ ]
+};
+const THEORY_IDS = ["cb-idx", "cb-f14", "cb-f3", "cb-f5", "cb-days", "cb-sum", "cb-unp", "cb-unpmore", "cb-f8", "cb-swap", "cb-swapmore", "cb-cmp", "cb-f7"];
+
+let pyodideReadyPromise = null;
+function setStatus(state, text){
+  const el = document.getElementById('pyoStatus');
+  const t = document.getElementById('pyoStatusText');
+  el.classList.remove('ready','loading');
+  if(state) el.classList.add(state);
+  t.textContent = text;
+}
+function getPyodide(){
+  if(!pyodideReadyPromise){
+    setStatus('loading', 'Python-середовище: завантаження…');
+    pyodideReadyPromise = loadPyodide().then(async (pyodide) => {
+      pyodide.globals.set("_js_prompt", (msg) => {
+        const v = window.prompt(msg && msg.length ? msg : "Введіть значення:");
+        return v === null ? "" : v;
+      });
+      await pyodide.runPythonAsync(`
+import builtins
+def input(prompt=""):
+    val = _js_prompt(prompt)
+    print(str(prompt) + str(val))
+    return val
+builtins.input = input
+`);
+      setStatus('ready', 'Python-середовище: готове');
+      return pyodide;
+    }).catch((e) => {
+      setStatus('loading', 'Не вдалося завантажити Python-середовище');
+      throw e;
+    });
+  }
+  return pyodideReadyPromise;
+}
+function escapeHtml(str){
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+async function runSandbox(blockId, fileIndex, btn){
+  const output = document.getElementById(blockId + '-output-' + fileIndex);
+  const textarea = document.getElementById(blockId + '-code-' + fileIndex);
+  const code = textarea.value;
+  output.classList.add('visible');
+  output.innerHTML = '<span class="tag">&gt;&gt;&gt;</span>завантаження Python…';
+  btn.disabled = true;
+  try{
+    const pyodide = await getPyodide();
+    let text = '';
+    const dec = new TextDecoder();
+    const wr = { write: (b) => { text += dec.decode(b, {stream:true}); return b.length; } };
+    pyodide.setStdout(wr);
+    pyodide.setStderr(wr);
+    const globalsDict = pyodide.globals.get('dict')();
+    try{
+      await pyodide.runPythonAsync("import sys\n_cnt = [0]\ndef _tr(frame, event, arg):\n    _cnt[0] += 1\n    if _cnt[0] > 400000:\n        sys.settrace(None)\n        raise RuntimeError('Програма працює надто довго — схоже на нескінченний цикл. Перевір, чи змінюється лічильник у циклі!')\n    return _tr\nsys.settrace(_tr)\n");
+      await pyodide.runPythonAsync(code, { globals: globalsDict });
+    } catch(err){
+      text += (text && !text.endsWith('\n') ? '\n' : '') + String(err);
+    } finally {
+      try{ pyodide.runPython('import sys; sys.settrace(None); sys.stdout.flush(); sys.stderr.flush()'); }catch(_e){}
+      globalsDict.destroy();
+      pyodide.setStdout({});
+      pyodide.setStderr({});
+    }
+    output.innerHTML = '<span class="tag">&gt;&gt;&gt;</span>' + (text.trim() ? escapeHtml(text.replace(/\n+$/, '')) : '(немає виводу)');
+  } catch(e){
+    output.innerHTML = '<span class="tag">&gt;&gt;&gt;</span>Помилка запуску: ' + escapeHtml(String(e));
+  } finally {
+    btn.disabled = false;
+  }
+}
+function renderCodeBlock(blockId, files){
+  const container = document.getElementById(blockId);
+  if(!container || container.dataset.rendered) return;
+  container.dataset.rendered = "1";
+  const hasInput = files.some(f => f.input);
+  let tabsHtml = '';
+  if(files.length > 1){
+    tabsHtml = '<div class="cb-tabs">' + files.map((f,i) =>
+      `<div class="cb-tab${i===0?' active':''}" data-idx="${i}">${f.name}</div>`
+    ).join('') + '</div>';
+  } else {
+    tabsHtml = `<div class="cb-tabs"><div class="cb-label">${files[0].name}</div></div>`;
+  }
+  let editorsHtml = files.map((f,i) =>
+    `<textarea class="cb-editor" id="${blockId}-code-${i}" style="display:${i===0?'block':'none'}" spellcheck="false">${escapeHtml(f.code)}</textarea>`
+  ).join('');
+  let outputsHtml = files.map((f,i) => `<div class="cb-output" id="${blockId}-output-${i}"></div>`).join('');
+  container.innerHTML = tabsHtml + editorsHtml +
+    `<div class="cb-toolbar">
+      <button class="cb-run" id="${blockId}-run">▶ Запустити</button>
+      ${hasInput ? '<span class="cb-hint">💡 код запитує дані — браузер покаже віконце для введення</span>' : ''}
+    </div>` + outputsHtml;
+
+  let activeIdx = 0;
+  if(files.length > 1){
+    container.querySelectorAll('.cb-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const idx = parseInt(tab.dataset.idx, 10);
+        container.querySelectorAll('.cb-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        files.forEach((f,i) => {
+          document.getElementById(`${blockId}-code-${i}`).style.display = (i===idx) ? 'block' : 'none';
+          document.getElementById(`${blockId}-output-${i}`).classList.remove('visible');
+        });
+        activeIdx = idx;
+      });
+    });
+  }
+  document.getElementById(blockId + '-run').addEventListener('click', function(){
+    runSandbox(blockId, activeIdx, this);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-toggle]').forEach(header => {
+    header.addEventListener('click', () => {
+      const phase = header.closest('.phase');
+      const body = phase.querySelector('.phase-body');
+      if(phase.classList.contains('open')){
+        body.style.maxHeight = body.scrollHeight + 'px';
+        requestAnimationFrame(() => { body.style.maxHeight = '0px'; });
+        phase.classList.remove('open');
+      } else {
+        phase.classList.add('open');
+        body.style.maxHeight = body.scrollHeight + 'px';
+        setTimeout(() => { if(phase.classList.contains('open')) body.style.maxHeight = 'none'; }, 360);
+      }
+    });
+  });
+  THEORY_IDS.forEach(id => renderCodeBlock(id, CODE_BLOCKS[id]));
+  document.querySelectorAll('nav.daynav a').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      const ph = t && t.closest('.phase');
+      if(!ph) return;
+      e.preventDefault();
+      if(!ph.classList.contains('open')) ph.querySelector('[data-toggle]').click();
+      setTimeout(() => ph.scrollIntoView({behavior:'smooth', block:'start'}), 60);
+    });
+  });
+  document.querySelectorAll('.reveal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.reveal);
+      const isOpen = target.classList.toggle('open');
+      btn.classList.toggle('open', isOpen);
+      btn.innerHTML = '<span class="chev">▸</span> ' + (isOpen ? btn.dataset.labelOpen : btn.dataset.labelClosed);
+      if(isOpen){
+        const cb = target.querySelector('.code-block');
+        if(cb && CODE_BLOCKS[cb.id]) renderCodeBlock(cb.id, CODE_BLOCKS[cb.id]);
+        const ph = btn.closest('.phase-body');
+        if(ph) ph.style.maxHeight = 'none';
+      }
+    });
+  });
+  const firstPhase = document.querySelector('.phase');
+  if(firstPhase){
+    firstPhase.classList.add('open');
+    firstPhase.querySelector('.phase-body').style.maxHeight = 'none';
+  }
+});
+</script>
+</body>
+</html>
