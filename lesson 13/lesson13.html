@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python · Послідовності — Урок 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF9F5; --panel:#FFFFFF; --ink:#17151A; --ink-soft:#5B584F; --ink-faint:#918D82;
+    --red:#C81E1E; --red-deep:#8C1410; --red-wash:#FBEAE9; --rule:#E6E2D8; --code-bg:#F4F2EC;
+    --mono:'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    --sans:'IBM Plex Sans', -apple-system, sans-serif;
+    --display:'Manrope', var(--sans);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); line-height:1.6; font-size:16px; -webkit-font-smoothing:antialiased;}
+  ::selection{background:var(--red); color:#fff;}
+
+  header.hero{padding:56px 24px 32px; max-width:880px; margin:0 auto; border-bottom:1px solid var(--rule);}
+  .eyebrow{font-family:var(--mono); font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; color:var(--red); font-weight:700; display:flex; align-items:center; gap:8px;}
+  .eyebrow::before{content:"›_"; color:var(--red);}
+  h1.title{font-family:var(--display); font-weight:800; font-size:clamp(1.8rem,4vw,2.6rem); margin:10px 0 6px; letter-spacing:-0.01em;}
+  .subtitle{color:var(--ink-soft); font-size:1.02rem; max-width:60ch;}
+  .pyostatus{margin-top:18px; display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:.8rem; color:var(--ink-soft); border:1px solid var(--rule); background:var(--panel); padding:6px 12px; border-radius:999px;}
+  .pyostatus .dot{width:8px; height:8px; border-radius:50%; background:var(--ink-faint); transition:background .3s;}
+  .pyostatus.ready .dot{background:#2E8B57;}
+  .pyostatus.loading .dot{background:var(--red); animation:blink 1s infinite;}
+  @keyframes blink{50%{opacity:.25;}}
+
+  nav.daynav{position:sticky; top:0; z-index:20; background:rgba(250,249,245,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--rule); padding:10px 24px;}
+  nav.daynav .wrap{max-width:880px; margin:0 auto; display:flex; gap:8px; flex-wrap:wrap;}
+  nav.daynav a{font-family:var(--mono); font-size:.78rem; text-decoration:none; color:var(--ink-soft); border:1px solid var(--rule); padding:5px 12px; border-radius:999px; background:var(--panel); transition:.15s;}
+  nav.daynav a:hover{border-color:var(--red); color:var(--red-deep);}
+
+  main{max-width:880px; margin:0 auto; padding:8px 24px 100px;}
+
+  .phase{background:var(--panel); border:1px solid var(--rule); border-radius:14px; margin:18px 0; overflow:hidden;}
+  .phase-header{display:flex; align-items:center; gap:14px; padding:16px 20px; cursor:pointer; user-select:none;}
+  .phase-header .phase-num{font-family:var(--mono); color:var(--red); font-weight:700; font-size:.85rem; flex:0 0 auto;}
+  .phase-header h3{font-family:var(--display); font-weight:700; font-size:1.08rem; margin:0; flex:1;}
+  .phase-header .chev{font-family:var(--mono); color:var(--ink-faint); transition:transform .25s; font-size:.9rem;}
+  .phase.open .phase-header .chev{transform:rotate(90deg); color:var(--red);}
+  .phase-body{max-height:0; overflow:hidden; transition:max-height .35s ease; padding:0 22px;}
+  .phase.open .phase-body{padding:0 22px 22px;}
+  .phase-body > *:first-child{margin-top:0;}
+
+  h4.sub{font-family:var(--display); font-weight:700; font-size:1rem; margin:22px 0 8px; color:var(--ink);}
+  p{margin:10px 0;}
+  ul, ol{padding-left:1.3em;}
+  li{margin:5px 0;}
+  code.inline, .inline-code{font-family:var(--mono); background:var(--code-bg); padding:1px 6px; border-radius:5px; font-size:.9em;}
+  strong{color:var(--ink);}
+  pre.static{margin:10px 0; padding:14px 18px; background:var(--code-bg); border:1px solid var(--rule); border-radius:10px; font-family:var(--mono); font-size:.85rem; white-space:pre; overflow-x:auto;}
+
+  blockquote.callout{border-left:3px solid var(--red); background:var(--red-wash); margin:14px 0; padding:12px 16px; border-radius:0 10px 10px 0; font-size:.95rem;}
+  blockquote.callout.warn{border-left-color:var(--ink-faint); background:var(--code-bg);}
+  .callout ul{margin:6px 0 0;}
+
+  table.reftable{width:100%; border-collapse:collapse; margin:16px 0; font-size:.92rem;}
+  table.reftable th{background:var(--red); color:#fff; text-align:left; padding:9px 12px; font-family:var(--display); font-weight:700; font-size:.85rem;}
+  table.reftable td{padding:8px 12px; border-bottom:1px solid var(--rule);}
+  table.reftable td:first-child{font-family:var(--mono); white-space:nowrap; color:var(--red-deep);}
+  table.reftable tr:nth-child(even){background:var(--code-bg);}
+
+  .code-block{margin:16px 0; border:1px solid var(--rule); border-radius:12px; overflow:hidden; background:var(--panel);}
+  .cb-tabs{display:flex; background:var(--code-bg); border-bottom:1px solid var(--rule); overflow-x:auto;}
+  .cb-tab{font-family:var(--mono); font-size:.8rem; padding:9px 16px; cursor:pointer; white-space:nowrap; color:var(--ink-soft); border-right:1px solid var(--rule); background:transparent; border-top:2px solid transparent;}
+  .cb-tab.active{background:var(--panel); color:var(--ink); border-top:2px solid var(--red); font-weight:600;}
+  .cb-label{font-family:var(--mono); font-size:.75rem; color:var(--ink-faint); padding:9px 14px; border-right:1px solid var(--rule);}
+  .cb-editor{width:100%; border:none; resize:vertical; background:var(--code-bg); color:var(--ink); font-family:var(--mono); font-size:.87rem; line-height:1.55; padding:16px 18px; min-height:60px; display:block; tab-size:4;}
+  .cb-editor:focus{outline:none; background:#F8F6F0;}
+  .cb-toolbar{display:flex; align-items:center; gap:12px; padding:10px 16px; border-top:1px solid var(--rule);}
+  .cb-run{font-family:var(--mono); font-size:.82rem; font-weight:700; color:#fff; background:var(--red); border:none; border-radius:8px; padding:8px 18px; cursor:pointer; display:flex; align-items:center; gap:7px; transition:.15s;}
+  .cb-run:hover{background:var(--red-deep);}
+  .cb-run:disabled{background:var(--ink-faint); cursor:wait;}
+  .cb-hint{font-family:var(--mono); font-size:.74rem; color:var(--ink-faint);}
+  .cb-output{display:none; border-top:1px dashed var(--rule); padding:14px 18px; background:#FFFFFF; font-family:var(--mono); font-size:.85rem; white-space:pre-wrap; word-break:break-word;}
+  .cb-output.visible{display:block;}
+  .cb-output .tag{color:var(--red); font-weight:700; margin-right:4px;}
+
+  .task-card{border-left:4px solid var(--red); background:var(--panel); border-radius:0 12px 12px 0; padding:16px 20px; margin:16px 0; border-top:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule);}
+  .task-card .task-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+  .task-badge{font-family:var(--mono); font-weight:700; font-size:.78rem; color:#fff; background:var(--red); width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
+  .task-title{font-family:var(--display); font-weight:700; font-size:1rem;}
+  .task-stars{font-size:.78rem; color:var(--red); margin-left:auto; font-family:var(--mono);}
+  .task-body{color:var(--ink); font-size:.96rem;}
+
+  .reveal-btn{margin-top:12px; font-family:var(--mono); font-size:.8rem; color:var(--red-deep); background:var(--red-wash); border:1px solid #EFC9C7; border-radius:8px; padding:7px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;}
+  .reveal-btn:hover{background:#F6DAD8;}
+  .reveal-btn.open .chev{transform:rotate(90deg);}
+  .reveal-btn .chev{transition:transform .2s; display:inline-block;}
+  .reveal-content{display:none; margin-top:10px;}
+  .reveal-content.open{display:block;}
+  .reveal-tip{font-size:.85rem; color:var(--ink-soft); font-style:italic; margin:8px 0 0;}
+
+  footer{max-width:880px; margin:60px auto 40px; padding:0 24px; color:var(--ink-faint); font-size:.85rem; font-family:var(--mono); border-top:1px solid var(--rule); padding-top:20px;}
+
+  @media (max-width:600px){ header.hero{padding:40px 16px 24px;} main{padding:8px 16px 80px;} .cb-editor{font-size:.8rem;} }
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+  .btn-row .reveal-btn{margin-top:0;}
+  .task-body ul,.task-body ol{margin:6px 0;}
+  .phase{scroll-margin-top:64px;}
+  pre.expected{background:var(--code-bg); border:1px solid var(--rule); border-left:3px solid var(--red); border-radius:0 10px 10px 0; padding:12px 16px; margin:8px 0 0; font-family:var(--mono); font-size:.88rem; line-height:1.55; white-space:pre-wrap; overflow-x:auto;}
+    .img-frame{border:2px dashed var(--rule); border-radius:12px; padding:38px 20px; display:flex; flex-direction:column; align-items:center; gap:10px; color:var(--ink-faint); background:repeating-linear-gradient(135deg, transparent, transparent 10px, #F1EFE8 10px, #F1EFE8 11px); margin:16px 0; text-align:center;}
+  .img-frame svg{width:34px; height:34px; opacity:.5;}
+  .img-frame .cap{font-family:var(--mono); font-size:.78rem; color:var(--ink-faint);}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="eyebrow">python · послідовності · урок 3</div>
+  <h1 class="title">Практика: рядки та кортежі</h1>
+  <p class="subtitle">Аналіз рядка, зрізи, розпакування, спільні елементи двох кортежів і розбір тексту без split()</p>
+  <div class="pyostatus" id="pyoStatus"><span class="dot"></span><span id="pyoStatusText">Python-середовище: очікує запуску</span></div>
+</header>
+<nav class="daynav"><div class="wrap"><a href="#practice">Практика</a></div></nav>
+<main>
+<section class="phase" data-phase>
+ <div class="phase-header" data-toggle><span class="phase-num">01</span><h3>Практика</h3><span class="chev">▸</span></div>
+ <div class="phase-body">
+<div id="practice"></div>
+<h4 class="sub">⭐ Рівень 1</h4>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">2</span><span class="task-title">Аналіз рядка</span><span class="task-stars">⭐</span></div>
+ <div class="task-body">Запитай речення у користувача.<br>Виведи: довжину рядка, перші 5 символів, останні 5 символів, рядок без першого і останнього символу, скільки разів зустрічається буква ‘а’, позицію першого пробілу.</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="rv-2" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="rv-2"><div class="code-block" id="cb-2"></div></div>
+</div>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">3</span><span class="task-title">Кортеж із range</span><span class="task-stars">⭐</span></div>
+ <div class="task-body">Створи кортеж квадратів чисел від 1 до 10: <code class="inline">(1, 4, 9, 16, ..., 100)</code>.<br>Виведи: суму, мінімум, максимум, 3-й елемент, останні 4 елементи.</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="rv-3" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="rv-3"><div class="code-block" id="cb-3"></div><p class="reveal-tip">💡 <code class="inline">i*i for i in range(1,11)</code> — генераторний вираз. <code class="inline">squares[2]</code> = 9, бо індексація з 0</p></div>
+</div>
+<h4 class="sub">⭐⭐ Рівень 2</h4>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">4</span><span class="task-title">Температурні зрізи</span><span class="task-stars">⭐⭐</span></div>
+ <div class="task-body"><code class="inline">temps = (12, 15, 18, 22, 25, 28, 30, 27, 24, 20, 16, 13)</code><br>Це температури за 12 місяців.<br>Виведи через зрізи: зиму, весну, літо, осінь.<br>Знайди середню температуру кожного сезону через <code class="inline">for</code>.</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="rv-4" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="rv-4"><div class="code-block" id="cb-4"></div><p class="reveal-tip">💡 <code class="inline">temps[-1:] + temps[:2]</code> — склеювання зрізів. Грудень (індекс 11 = −1) + перші два місяці</p></div>
+</div>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">5</span><span class="task-title">Координати точок</span><span class="task-stars">⭐⭐</span></div>
+ <div class="task-body">Дано кортеж точок на площині:<br><code class="inline">points = ((0, 0), (3, 4), (1, 1), (6, 8), (2, 2))</code><br>Для кожної точки через <code class="inline">for</code> + розпакування обчисли відстань від початку координат.<br>Відстань = <code class="inline">sqrt(x² + y²)</code>. Використай <code class="inline">import math</code> і <code class="inline">math.sqrt()</code>.<br>Знайди точку, що найдалі від початку координат.<br><strong>Вихід:</strong><pre class="expected">(0, 0) → відстань: 0.00
+(3, 4) → відстань: 5.00
+(1, 1) → відстань: 1.41
+(6, 8) → відстань: 10.00
+(2, 2) → відстань: 2.83
+Найдальша точка: (6, 8) (10.00)</pre></div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="rv-5" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="rv-5"><div class="code-block" id="cb-5"></div></div>
+</div>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">8</span><span class="task-title">Спільні елементи</span><span class="task-stars">⭐⭐</span></div>
+ <div class="task-body">Дано два кортежі чисел:<br><code class="inline">a = (1, 3, 5, 7, 9, 11, 13)</code><br><code class="inline">b = (3, 6, 9, 12, 15, 3, 7)</code><br>Знайди всі числа, що є в ОБОХ кортежах одночасно (без повторень у виводі).<br><strong>Вихід:</strong><pre class="expected">Спільні елементи: 3 7 9</pre></div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="hn-8" data-label-open="Сховати підказку" data-label-closed="💡 Підказка"><span class="chev">▸</span> 💡 Підказка</button> <button class="reveal-btn" data-reveal="rv-8" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="hn-8"><blockquote class="callout"><code class="inline">for x in a: if x in b: ...</code><br>Для уникнення повторень — перевіряй через змінну-прапорець або друкуй лише перше входження.</blockquote></div>
+ <div class="reveal-content" id="rv-8"><div class="code-block" id="cb-8"></div><p class="reveal-tip">💡 <code class="inline">printed = printed + (x,)</code> — додаємо до кортежу. <code class="inline">(x,)</code> — обов'язкова кома для кортежу з одного елемента</p></div>
+</div>
+<h4 class="sub">⭐⭐⭐ Рівень 3</h4>
+<div class="task-card">
+ <div class="task-head"><span class="task-badge">9</span><span class="task-title">Аналіз тексту</span><span class="task-stars">⭐⭐⭐</span></div>
+ <div class="task-body">Запитай речення. Без використання <code class="inline">split()</code> знайди:<br>кількість слів,<br>кількість голосних літер (а е и і о у є ї ю я + латинські),<br>найдовше слово (йди по рядку, знаходь пробіли і виміряй відрізки).<br>Виведи красиво відформатований звіт.</div>
+ <div class="btn-row"><button class="reveal-btn" data-reveal="hn-9" data-label-open="Сховати підказку" data-label-closed="💡 Підказка"><span class="chev">▸</span> 💡 Підказка</button> <button class="reveal-btn" data-reveal="rv-9" data-label-open="Сховати розв'язання" data-label-closed="Розв'язання"><span class="chev">▸</span> Розв'язання</button></div>
+ <div class="reveal-content" id="hn-9"><blockquote class="callout"><strong>🧭 Навідні запитання</strong><ol><li>Якщо треба порахувати щось у тексті — що вже вміємо використати для цього? (for по рядку)</li><li>Як ми визначали голосні літери на попередніх уроках? Що таке &#x27;а&#x27; in vowels?</li><li>Порахуй пробіли в реченні &#x27;привіт світ&#x27;. Скільки їх? Яке це дає відношення до кількості слів?</li><li>Уяви що ти йдеш по рядку і збираєш літери в кошик. Коли ти його &#x27;виливаєш&#x27; і починаєш новий кошик?</li><li>Що станеться з останнім словом якщо після нього немає пробілу? Як це виправити?</li><li>Покажи мені як ти б знайшов найдовше слово якщо б у тебе вже був рядок де слова відокремлені пробілами.</li></ol></blockquote><p>Якщо зовсім застряг на «знайти найдовше слово»:</p><div class="code-block" id="hc-9"></div></div>
+ <div class="reveal-content" id="rv-9"><div class="code-block" id="cb-9"></div></div>
+</div>
+
+ </div>
+</section>
+</main>
+<footer>Python · Послідовності — Урок 3 · сендбокси виконуються через Pyodide прямо в браузері</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.2/full/pyodide.js"></script>
+<script>
+const CODE_BLOCKS = {
+ "cb-2": [
+  {
+   "name": "завдання_2.py",
+   "code": "s = input('Введи речення: ')\nprint('Довжина:', len(s))\nprint('Перші 5:', s[:5])\nprint('Останні 5:', s[-5:])\nprint('Без крайніх:', s[1:-1])\nprint('Кількість а:', s.count('а') + s.count('a'))\nprint('Позиція пробілу:', s.index(' '))",
+   "input": true
+  }
+ ],
+ "cb-3": [
+  {
+   "name": "завдання_3.py",
+   "code": "squares = tuple(i * i for i in range(1, 11))\nprint('Кортеж:', squares)\nprint('Сума:', sum(squares))     # 385\nprint('Мін:', min(squares))      # 1\nprint('Макс:', max(squares))     # 100\nprint('3-й:', squares[2])        # 9  (індекс 2)\nprint('Останні 4:', squares[-4:]) # (49, 64, 81, 100)",
+   "input": false
+  }
+ ],
+ "cb-4": [
+  {
+   "name": "завдання_4.py",
+   "code": "temps = (12, 15, 18, 22, 25, 28, 30, 27, 24, 20, 16, 13)\n\nwinter = temps[-1:] + temps[:2]   # грудень + січень + лютий\nspring = temps[2:5]\nsummer = temps[5:8]\nautumn = temps[8:11]\n\nfor season, name in ((winter,'Зима'), (spring,'Весна'), (summer,'Літо'), (autumn,'Осінь')):\n    avg = sum(season) / len(season)\n    print(f'{name}: {season}, середня {avg:.1f}°C')",
+   "input": false
+  }
+ ],
+ "cb-5": [
+  {
+   "name": "завдання_5.py",
+   "code": "import math\npoints = ((0, 0), (3, 4), (1, 1), (6, 8), (2, 2))\n\nmax_dist = 0\nfar_point = None\n\nfor x, y in points:\n    dist = math.sqrt(x**2 + y**2)\n    print(f'({x}, {y}) → відстань: {dist:.2f}')\n    if dist > max_dist:\n        max_dist = dist\n        far_point = (x, y)\n\nprint(f'Найдальша точка: {far_point} ({max_dist:.2f})')",
+   "input": false
+  }
+ ],
+ "cb-8": [
+  {
+   "name": "завдання_8.py",
+   "code": "a = (1, 3, 5, 7, 9, 11, 13)\nb = (3, 6, 9, 12, 15, 3, 7)\n\nprinted = ()   # кортеж вже виведених (щоб не дублювати)\nprint('Спільні елементи:', end=' ')\n\nfor x in a:\n    if x in b and x not in printed:\n        print(x, end=' ')\n        printed = printed + (x,)  # додаємо до кортежу\n\nprint()  # переніс рядка",
+   "input": false
+  }
+ ],
+ "cb-9": [
+  {
+   "name": "завдання_9.py",
+   "code": "text = input('Введи речення: ')\nvowels = 'аеиіоуєїюяАЕИІОУЄЇЮЯaeiouAEIOU'\n\n# Кількість слів — рахуємо пробіли:\nspaces = text.count(' ')\nword_count = spaces + 1 if text else 0\n\n# Кількість голосних:\nvowel_count = 0\nfor ch in text:\n    if ch in vowels:\n        vowel_count += 1\n\n# Найдовше слово — йдемо по рядку:\ncurrent_word = ''\nlongest_word = ''\nfor ch in text + ' ':  # + ' ' щоб обробити останнє слово\n    if ch != ' ':\n        current_word += ch\n    else:\n        if len(current_word) > len(longest_word):\n            longest_word = current_word\n        current_word = ''\n\nprint(f'Слів: {word_count}')\nprint(f'Голосних: {vowel_count}')\nprint(f'Найдовше слово: \"{longest_word}\" ({len(longest_word)} літер)')",
+   "input": true
+  }
+ ],
+ "hc-9": [
+  {
+   "name": "підказка.py",
+   "code": "# Покажи цей фрагмент і запитай: 'що тут відбувається?'\ntext = 'один два три'\ncurrent = ''\nfor ch in text:\n    if ch != ' ':\n        current += ch\n    else:\n        print('Знайшли слово:', current)\n        current = ''\n# Запитай: а де в кінці залишилось слово 'три'? Що треба додати?",
+   "input": false
+  }
+ ]
+};
+const THEORY_IDS = [];
+
+let pyodideReadyPromise = null;
+function setStatus(state, text){
+  const el = document.getElementById('pyoStatus');
+  const t = document.getElementById('pyoStatusText');
+  el.classList.remove('ready','loading');
+  if(state) el.classList.add(state);
+  t.textContent = text;
+}
+function getPyodide(){
+  if(!pyodideReadyPromise){
+    setStatus('loading', 'Python-середовище: завантаження…');
+    pyodideReadyPromise = loadPyodide().then(async (pyodide) => {
+      pyodide.globals.set("_js_prompt", (msg) => {
+        const v = window.prompt(msg && msg.length ? msg : "Введіть значення:");
+        return v === null ? "" : v;
+      });
+      await pyodide.runPythonAsync(`
+import builtins
+def input(prompt=""):
+    val = _js_prompt(prompt)
+    print(str(prompt) + str(val))
+    return val
+builtins.input = input
+`);
+      setStatus('ready', 'Python-середовище: готове');
+      return pyodide;
+    }).catch((e) => {
+      setStatus('loading', 'Не вдалося завантажити Python-середовище');
+      throw e;
+    });
+  }
+  return pyodideReadyPromise;
+}
+function escapeHtml(str){
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+async function runSandbox(blockId, fileIndex, btn){
+  const output = document.getElementById(blockId + '-output-' + fileIndex);
+  const textarea = document.getElementById(blockId + '-code-' + fileIndex);
+  const code = textarea.value;
+  output.classList.add('visible');
+  output.innerHTML = '<span class="tag">&gt;&gt;&gt;</span>завантаження Python…';
+  btn.disabled = true;
+  try{
+    const pyodide = await getPyodide();
+    let text = '';
+    const dec = new TextDecoder();
+    const wr = { write: (b) => { text += dec.decode(b, {stream:true}); return b.length; } };
+    pyodide.setStdout(wr);
+    pyodide.setStderr(wr);
+    const globalsDict = pyodide.globals.get('dict')();
+    try{
+      await pyodide.runPythonAsync("import sys\n_cnt = [0]\ndef _tr(frame, event, arg):\n    _cnt[0] += 1\n    if _cnt[0] > 400000:\n        sys.settrace(None)\n        raise RuntimeError('Програма працює надто довго — схоже на нескінченний цикл. Перевір, чи змінюється лічильник у циклі!')\n    return _tr\nsys.settrace(_tr)\n");
+      await pyodide.runPythonAsync(code, { globals: globalsDict });
+    } catch(err){
+      text += (text && !text.endsWith('\n') ? '\n' : '') + String(err);
+    } finally {
+      try{ pyodide.runPython('import sys; sys.settrace(None); sys.stdout.flush(); sys.stderr.flush()'); }catch(_e){}
+      globalsDict.destroy();
+      pyodide.setStdout({});
+      pyodide.setStderr({});
+    }
+    output.innerHTML = '<span class="tag">&gt;&gt;&gt;</span>' + (text.trim() ? escapeHtml(text.replace(/\n+$/, '')) : '(немає виводу)');
+  } catch(e){
+    output.innerHTML = '<span class="tag">&gt;&gt;&gt;</span>Помилка запуску: ' + escapeHtml(String(e));
+  } finally {
+    btn.disabled = false;
+  }
+}
+function renderCodeBlock(blockId, files){
+  const container = document.getElementById(blockId);
+  if(!container || container.dataset.rendered) return;
+  container.dataset.rendered = "1";
+  const hasInput = files.some(f => f.input);
+  let tabsHtml = '';
+  if(files.length > 1){
+    tabsHtml = '<div class="cb-tabs">' + files.map((f,i) =>
+      `<div class="cb-tab${i===0?' active':''}" data-idx="${i}">${f.name}</div>`
+    ).join('') + '</div>';
+  } else {
+    tabsHtml = `<div class="cb-tabs"><div class="cb-label">${files[0].name}</div></div>`;
+  }
+  let editorsHtml = files.map((f,i) =>
+    `<textarea class="cb-editor" id="${blockId}-code-${i}" style="display:${i===0?'block':'none'}" spellcheck="false">${escapeHtml(f.code)}</textarea>`
+  ).join('');
+  let outputsHtml = files.map((f,i) => `<div class="cb-output" id="${blockId}-output-${i}"></div>`).join('');
+  container.innerHTML = tabsHtml + editorsHtml +
+    `<div class="cb-toolbar">
+      <button class="cb-run" id="${blockId}-run">▶ Запустити</button>
+      ${hasInput ? '<span class="cb-hint">💡 код запитує дані — браузер покаже віконце для введення</span>' : ''}
+    </div>` + outputsHtml;
+
+  let activeIdx = 0;
+  if(files.length > 1){
+    container.querySelectorAll('.cb-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const idx = parseInt(tab.dataset.idx, 10);
+        container.querySelectorAll('.cb-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        files.forEach((f,i) => {
+          document.getElementById(`${blockId}-code-${i}`).style.display = (i===idx) ? 'block' : 'none';
+          document.getElementById(`${blockId}-output-${i}`).classList.remove('visible');
+        });
+        activeIdx = idx;
+      });
+    });
+  }
+  document.getElementById(blockId + '-run').addEventListener('click', function(){
+    runSandbox(blockId, activeIdx, this);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-toggle]').forEach(header => {
+    header.addEventListener('click', () => {
+      const phase = header.closest('.phase');
+      const body = phase.querySelector('.phase-body');
+      if(phase.classList.contains('open')){
+        body.style.maxHeight = body.scrollHeight + 'px';
+        requestAnimationFrame(() => { body.style.maxHeight = '0px'; });
+        phase.classList.remove('open');
+      } else {
+        phase.classList.add('open');
+        body.style.maxHeight = body.scrollHeight + 'px';
+        setTimeout(() => { if(phase.classList.contains('open')) body.style.maxHeight = 'none'; }, 360);
+      }
+    });
+  });
+  THEORY_IDS.forEach(id => renderCodeBlock(id, CODE_BLOCKS[id]));
+  document.querySelectorAll('nav.daynav a').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      const ph = t && t.closest('.phase');
+      if(!ph) return;
+      e.preventDefault();
+      if(!ph.classList.contains('open')) ph.querySelector('[data-toggle]').click();
+      setTimeout(() => ph.scrollIntoView({behavior:'smooth', block:'start'}), 60);
+    });
+  });
+  document.querySelectorAll('.reveal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.reveal);
+      const isOpen = target.classList.toggle('open');
+      btn.classList.toggle('open', isOpen);
+      btn.innerHTML = '<span class="chev">▸</span> ' + (isOpen ? btn.dataset.labelOpen : btn.dataset.labelClosed);
+      if(isOpen){
+        const cb = target.querySelector('.code-block');
+        if(cb && CODE_BLOCKS[cb.id]) renderCodeBlock(cb.id, CODE_BLOCKS[cb.id]);
+        const ph = btn.closest('.phase-body');
+        if(ph) ph.style.maxHeight = 'none';
+      }
+    });
+  });
+  const firstPhase = document.querySelector('.phase');
+  if(firstPhase){
+    firstPhase.classList.add('open');
+    firstPhase.querySelector('.phase-body').style.maxHeight = 'none';
+  }
+});
+</script>
+</body>
+</html>
